@@ -1,0 +1,52 @@
+package main
+
+import "fmt"
+
+// bridge prevents Cartesiaan product complexity explosion
+// It decoples an interface from an implementation
+// Bridge pattern can be considered aas stringer form on encapsulation
+
+type Renderer interface {
+	RenderCircle(radius float32)
+}
+
+type VectorRenderer struct {
+}
+
+func (v *VectorRenderer) RenderCircle(radius float32) {
+	fmt.Println("Drawing a circle of radius", radius)
+}
+
+type RasterRenderer struct {
+	Dpi int
+}
+
+func (r *RasterRenderer) RenderCircle(radius float32) {
+	fmt.Println("Drawing pixels for circle of radius", radius)
+}
+
+type Circle struct {
+	renderer Renderer
+	radius   float32
+}
+
+func NewCircle(renderer Renderer, radius float32) *Circle {
+	return &Circle{renderer, radius}
+}
+
+func (c *Circle) Draw() {
+	c.renderer.RenderCircle(c.radius)
+}
+
+func (c *Circle) Resize(factor float32) {
+	c.radius *= factor
+}
+
+func main() {
+	// raster := RasterRenderer{}
+	vector := VectorRenderer{}
+	circle := NewCircle(&vector, 5)
+	circle.Draw()
+	circle.Resize(2)
+	circle.Draw()
+}
